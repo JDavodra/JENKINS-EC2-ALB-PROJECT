@@ -1,0 +1,17 @@
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+terraform.tfvars
+
+# Node
+node_modules/
+npm-debug.log
+
+# Env
+.env
+.env.*
+
+# OS
+.DS_Store

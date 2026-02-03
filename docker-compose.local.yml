@@ -1,0 +1,44 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: myapp
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d myapp"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    image: myapp-backend:local
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@db:5432/myapp
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["node", "src/migrate.js"]
+    restart: "no"
+
+  backend:
+    image: myapp-backend:local
+    environment:
+      PORT: "3000"
+      NODE_ENV: development
+      DATABASE_URL: postgres://postgres:postgres@db:5432/myapp
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    image: myapp-frontend:local
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+
+volumes:
+  db_data:
